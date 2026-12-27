@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes románticas: Cormorant Garamond (serif elegante), Great Vibes (cursiva romántica), Inter (cuerpo limpio) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti para la celebración -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-cream: #FDF8F5;
+            --bg-blush: #F8ECE8;
+            --accent-rose: #C87D87;
+            --accent-rose-dark: #A85B66;
+            --text-dark: #3D2C2E;
+            --text-muted: #7A6366;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-cream) 0%, var(--bg-blush) 50%, #F5E1E4 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .font-cursive {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Animación sutil de corazones flotando en el fondo */
+        .floating-hearts-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -40px;
+            opacity: 0;
+            color: rgba(200, 125, 135, 0.25);
+            animation: floatUp linear infinite;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.7;
+            }
+            85% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-110vh) translateX(30px) rotate(25deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Efecto Polaroid */
+        .polaroid {
+            background: #FFFFFF;
+            padding: 12px 12px 34px 12px;
+            border-radius: 6px;
+            box-shadow: 0 12px 30px rgba(61, 44, 46, 0.12), 0 4px 10px rgba(61, 44, 46, 0.06);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.015) rotate(0deg) !important;
+            box-shadow: 0 16px 38px rgba(61, 44, 46, 0.16);
+        }
+
+        /* Transición suave entre diapositivas */
+        .slide {
+            display: none;
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .slide.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Barra de progreso suave */
+        #progress-bar {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Botón de No que se mueve suavemente */
+        #btn-no {
+            transition: all 0.22s ease;
+        }
+
+        /* Ocultar scrollbar en modal pero mantener scroll */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(200, 125, 135, 0.35);
+            border-radius: 9999px;
+        }
+
+        /* Latido suave para el botón de Sí */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse-heart {
+            animation: softPulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-between min-h-screen px-4 py-6 sm:py-8">
+
+    <!-- Fondo animado de corazones flotantes -->
+    <div id="floating-hearts" class="floating-hearts-container" aria-hidden="true"></div>
+
+    <!-- Barra superior: Progreso y botón discreto de Personalizar -->
+    <header class="relative z-10 w-full max-w-md mx-auto flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+            <span id="step-indicator" class="text-xs font-medium tracking-widest uppercase text-[#7A6366]">
+                Capítulo 1 de 6
+            </span>
+            <button id="open-editor-btn" type="button" title="Personalizar fotos, textos y fecha"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/75 hover:bg-white text-[#7A6366] hover:text-[#A85B66] shadow-sm border border-[#EBD5D8] text-xs font-medium transition-all backdrop-blur-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                </svg>
+                <span>Personalizar</span>
+            </button>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="w-full h-1.5 bg-white/70 rounded-full overflow-hidden shadow-inner">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-[#DFA4AC] to-[#C87D87] rounded-full" style="width: 16.66%;"></div>
+        </div>
+    </header>
+
+    <!-- Contenedor principal de las tarjetas/diapositivas -->
+    <main class="relative z-10 w-full max-w-md mx-auto flex-1 flex flex-col items-center justify-center my-6">
+
+        <!-- Tarjeta glassmorphism suave -->
+        <div class="w-full bg-white/65 backdrop-blur-md border border-white/80 rounded-3xl shadow-xl p-6 sm:p-8 flex flex-col items-center text-center min-h-[520px] justify-between">
+
+            <!-- Diapositiva 0: Portada con contador en vivo -->
+            <section id="slide-0" class="slide active flex-col items-center w-full gap-4">
+                <p class="text-xs uppercase tracking-[0.2em] text-[#A85B66] font-medium">Para ti, mi persona favorita</p>
+                <h1 id="cover-title" class="font-cursive text-5xl sm:text-6xl text-[#3D2C2E] leading-tight">
+                    Nuestra Historia
+                </h1>
+
+                <!-- Polaroid principal (clic para cambiar foto) -->
+                <div class="polaroid -rotate-2 cursor-pointer group relative w-56 sm:w-60 mx-auto my-2" onclick="triggerPhotoUpload(0)">
+                    <div class="w-full aspect-square bg-[#F5E8EA] rounded-sm overflow-hidden relative">
+                        <img id="photo-0" src="" alt="Foto principal de pareja" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium px-2">
+                            Toca para subir tu foto
+                        </div>
+                    </div>
+                    <p class="font-cursive text-xl text-[#5A4447] mt-2">Juntos desde siempre</p>
+                </div>
+
+                <!-- Contador en tiempo real -->
+                <div class="w-full bg-white/80 border border-[#F0DCE0] rounded-2xl p-4 shadow-sm mt-1">
+                    <p class="font-serif-elegant italic text-base sm:text-lg text-[#7A6366] mb-2">Juntos desde hace</p>
+                    <div id="live-counter" class="font-serif-elegant text-xl sm:text-2xl font-semibold text-[#3D2C2E] leading-snug">
+                        Cargando...
+                    </div>
+                    <div id="live-counter-time" class="text-xs sm:text-sm font-medium tracking-wider text-[#A85B66] mt-1.5 tabular-nums">
+                        00h 00m 00s
+                    </div>
+                </div>
+            </section>
+
+            <!-- Diapositiva 1 -->
+            <section id="slide-1" class="slide flex-col items-center w-full gap-5">
+                <div class="polaroid rotate-1 cursor-pointer group relative w-64 sm:w-72 mx-auto" onclick="triggerPhotoUpload(1)">
+                    <div class="w-full aspect-[4/5] bg-[#F5E8EA] rounded-sm overflow-hidden relative">
+                        <img id="photo-1" src="" alt="Recuerdo 1" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium px-2">
+                            Toca para subir tu foto
+                        </div>
+                    </div>
+                    <p class="font-cursive text-2xl text-[#5A4447] mt-2">El comienzo</p>
+                </div>
+                <p id="text-1" class="font-serif-elegant italic text-xl sm:text-2xl text-[#3D2C2E] leading-relaxed px-2">
+                    Desde el primer día que llegaste a mi vida, todo empezó a tener un color más bonito y un sentido diferente.
+                </p>
+            </section>
+
+            <!-- Diapositiva 2 -->
+            <section id="slide-2" class="slide flex-col items-center w-full gap-5">
+                <div class="polaroid -rotate-1 cursor-pointer group relative w-64 sm:w-72 mx-auto" onclick="triggerPhotoUpload(2)">
+                    <div class="w-full aspect-[4/5] bg-[#F5E8EA] rounded-sm overflow-hidden relative">
+                        <img id="photo-2" src="" alt="Recuerdo 2" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium px-2">
+                            Toca para subir tu foto
+                        </div>
+                    </div>
+                    <p class="font-cursive text-2xl text-[#5A4447] mt-2">Tu sonrisa</p>
+                </div>
+                <p id="text-2" class="font-serif-elegant italic text-xl sm:text-2xl text-[#3D2C2E] leading-relaxed px-2">
+                    Me encanta cada risa compartida, cada conversación interminable y la paz que siento cada vez que estoy contigo.
+                </p>
+            </section>
+
+            <!-- Diapositiva 3 -->
+            <section id="slide-3" class="slide flex-col items-center w-full gap-5">
+                <div class="polaroid rotate-2 cursor-pointer group relative w-64 sm:w-72 mx-auto" onclick="triggerPhotoUpload(3)">
+                    <div class="w-full aspect-[4/5] bg-[#F5E8EA] rounded-sm overflow-hidden relative">
+                        <img id="photo-3" src="" alt="Recuerdo 3" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium px-2">
+                            Toca para subir tu foto
+                        </div>
+                    </div>
+                    <p class="font-cursive text-2xl text-[#5A4447] mt-2">Nuestro lugar</p>
+                </div>
+                <p id="text-3" class="font-serif-elegant italic text-xl sm:text-2xl text-[#3D2C2E] leading-relaxed px-2">
+                    No importa dónde estemos ni qué estemos haciendo, mientras sea a tu lado cualquier momento se vuelve mi favorito.
+                </p>
+            </section>
+
+            <!-- Diapositiva 4 -->
+            <section id="slide-4" class="slide flex-col items-center w-full gap-5">
+                <div class="polaroid -rotate-2 cursor-pointer group relative w-64 sm:w-72 mx-auto" onclick="triggerPhotoUpload(4)">
+                    <div class="w-full aspect-[4/5] bg-[#F5E8EA] rounded-sm overflow-hidden relative">
+                        <img id="photo-4" src="" alt="Recuerdo 4" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-medium px-2">
+                            Toca para subir tu foto
+                        </div>
+                    </div>
+                    <p class="font-cursive text-2xl text-[#5A4447] mt-2">Para siempre</p>
+                </div>
+                <p id="text-4" class="font-serif-elegant italic text-xl sm:text-2xl text-[#3D2C2E] leading-relaxed px-2">
+                    Gracias por existir, por quererme así y por enseñarme lo bonito que es amar sin miedos. Por eso hoy quiero preguntarte algo...
+                </p>
+            </section>
+
+            <!-- Diapositiva 5: La Gran Pregunta -->
+            <section id="slide-5" class="slide flex-col items-center justify-center w-full gap-6 py-4">
+                <div id="question-box" class="flex flex-col items-center w-full gap-6">
+                    <div class="w-16 h-16 rounded-full bg-[#F8E2E6] flex items-center justify-center text-3xl shadow-inner pulse-heart">
+                        ❤️
+                    </div>
+                    <h2 class="font-cursive text-5xl sm:text-6xl text-[#3D2C2E] leading-tight">
+                        ¿Puedo ser tu último amor?
+                    </h2>
+                    <p class="font-serif-elegant italic text-lg text-[#7A6366] max-w-xs">
+                        Quiero construir contigo todas las historias que nos faltan por vivir.
+                    </p>
+
+                    <!-- Área interactiva de botones -->
+                    <div id="buttons-area" class="relative w-full h-36 flex items-center justify-center gap-4 mt-2">
+                        <button id="btn-yes" type="button"
+                            class="px-8 py-3.5 rounded-full bg-gradient-to-r from-[#C87D87] to-[#B05C67] hover:from-[#B86A75] hover:to-[#9A4A55] text-white font-medium text-base shadow-lg shadow-[#C87D87]/35 transform hover:scale-105 active:scale-95 transition-all z-10 cursor-pointer">
+                            ¡Sí! ❤️
+                        </button>
+                        <button id="btn-no" type="button"
+                            class="px-6 py-3 rounded-full bg-white border border-[#E5CFD3] text-[#7A6366] font-medium text-sm shadow-sm hover:bg-[#FDF5F6] cursor-pointer">
+                            No
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pantalla de celebración (oculta hasta presionar ¡Sí!) -->
+                <div id="celebration-box" class="hidden flex-col items-center w-full gap-5 py-2">
+                    <div class="text-6xl pulse-heart">💖</div>
+                    <h2 class="font-cursive text-5xl sm:text-6xl text-[#A85B66] leading-tight">
+                        ¡Sabía que dirías que sí!
+                    </h2>
+                    <p class="font-serif-elegant italic text-xl sm:text-2xl text-[#3D2C2E] leading-relaxed px-2">
+                        Prometo cuidarte, elegirte cada día y hacer todo lo posible para que siempre seas muy feliz a mi lado. Te amo muchísimo.
+                    </p>
+                    <button id="replay-btn" type="button"
+                        class="mt-2 px-6 py-2.5 rounded-full bg-[#F8E2E6] hover:bg-[#F1D0D6] text-[#A85B66] text-sm font-medium transition-colors cursor-pointer">
+                        Volver a ver nuestra historia
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Navegación inferior (Anterior / Siguiente) -->
+    <footer class="relative z-10 w-full max-w-md mx-auto flex items-center justify-between gap-4">
+        <button id="btn-prev" type="button"
+            class="px-5 py-2.5 rounded-full bg-white/80 hover:bg-white text-[#7A6366] border border-[#EBD5D8] shadow-sm text-sm font-medium transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+            ← Anterior
+        </button>
+
+        <!-- Puntos indicadores -->
+        <div id="dots-container" class="flex items-center gap-1.5">
+            <!-- Generados con JS -->
+        </div>
+
+        <button id="btn-next" type="button"
+            class="px-5 py-2.5 rounded-full bg-[#C87D87] hover:bg-[#B05C67] text-white shadow-md shadow-[#C87D87]/25 text-sm font-medium transition-all disabled:opacity-40 disabled:pointer-events-none cursor-pointer">
+            Siguiente →
+        </button>
+    </footer>
+
+    <!-- Input oculto para subir fotos directamente al hacer clic en una Polaroid -->
+    <input type="file" id="quick-photo-input" accept="image/*" class="hidden">
+
+    <!-- Modal discreto de Personalizar -->
+    <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="w-full max-w-md bg-[#FDF8F5] rounded-3xl shadow-2xl border border-[#EBD5D8] overflow-hidden flex flex-col max-h-[88vh]">
+            <!-- Header del modal -->
+            <div class="px-6 py-4 bg-white/80 border-b border-[#F0DCE0] flex items-center justify-between">
+                <h3 class="font-serif-elegant text-2xl font-semibold text-[#3D2C2E]">Personalizar historia</h3>
+                <button id="close-editor-btn" type="button" class="w-8 h-8 rounded-full bg-[#F8ECE8] hover:bg-[#F0D8DB] text-[#7A6366] flex items-center justify-center text-lg leading-none cursor-pointer">
+                    ×
+                </button>
+            </div>
+
+            <!-- Contenido scrollable del modal -->
+            <div class="p-6 overflow-y-auto custom-scroll flex flex-col gap-5 text-left">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-[#A85B66] mb-1.5">
+                        Título de la portada
+                    </label>
+                    <input id="input-cover-title" type="text"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5CFD3] text-sm text-[#3D2C2E] focus:outline-none focus:ring-2 focus:ring-[#C87D87]/40">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-[#A85B66] mb-1.5">
+                        Fecha de inicio del contador
+                    </label>
+                    <input id="input-start-date" type="datetime-local"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#E5CFD3] text-sm text-[#3D2C2E] focus:outline-none focus:ring-2 focus:ring-[#C87D87]/40">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-[#A85B66] mb-1.5">
+                        Foto de portada
+                    </label>
+                    <input id="modal-photo-0" type="file" accept="image/*" class="text-xs text-[#7A6366] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-[#F8E2E6] file:text-[#A85B66] hover:file:bg-[#F1D0D6] cursor-pointer">
+                </div>
+
+                <hr class="border-[#F0DCE0]">
+
+                <!-- Secciones para diapositivas 1 a 4 -->
+                <div class="flex flex-col gap-4" id="modal-slides-editor">
+                    <!-- Generado dinámicamente con JS -->
+                </div>
+            </div>
+
+            <!-- Footer del modal -->
+            <div class="px-6 py-4 bg-white/80 border-t border-[#F0DCE0] flex items-center justify-end gap-3">
+                <button id="reset-defaults-btn" type="button" class="text-xs text-[#7A6366] hover:text-[#A85B66] underline mr-auto cursor-pointer">
+                    Restablecer
+                </button>
+                <button id="save-editor-btn" type="button" class="px-5 py-2 rounded-full bg-[#C87D87] hover:bg-[#B05C67] text-white text-sm font-medium shadow-md cursor-pointer">
+                    Guardar cambios
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Imágenes SVG románticas por defecto (estética pastel, 100% offline/sin enlaces rotos) ---
+        function createPlaceholderSVG(bg1, bg2, emoji, label) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+                    <defs>
+                        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="${bg1}"/>
+                            <stop offset="100%" stop-color="${bg2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="400" fill="url(#g)"/>
+                    <circle cx="200" cy="175" r="76" fill="rgba(255,255,255,0.45)"/>
+                    <text x="200" y="195" font-size="72" text-anchor="middle" dominant-baseline="middle">${emoji}</text>
+                    <text x="200" y="305" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#6D5458" text-anchor="middle">${label}</text>
+                </svg>
+            `;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+        }
+
+        const DEFAULT_STATE = {
+            coverTitle: "Nuestra Historia",
+            startDate: "2026-12-01T00:00",
+            photos: [
+                createPlaceholderSVG("#FDE2E4", "#FAD2E1", "💑", "Toca para subir tu foto"),
+                createPlaceholderSVG("#FFF1E6", "#FDE2E4", "✨", "Nuestro inicio"),
+                createPlaceholderSVG("#F9E5E8", "#F2D5DC", "🥰", "Momentos felices"),
+                createPlaceholderSVG("#F8EDEB", "#E8D5D8", "🌅", "Aventuras juntos"),
+                createPlaceholderSVG("#FDE2E4", "#F5D0D6", "💍", "Por siempre")
+            ],
+            texts: [
+                "",
+                "Desde el primer día que llegaste a mi vida, todo empezó a tener un color más bonito y un sentido diferente.",
+                "Me encanta cada risa compartida, cada conversación interminable y la paz que siento cada vez que estoy contigo.",
+                "No importa dónde estemos ni qué estemos haciendo, mientras sea a tu lado cualquier momento se vuelve mi favorito.",
+                "Gracias por existir, por quererme así y por enseñarme lo bonito que es amar sin miedos. Por eso hoy quiero preguntarte algo..."
+            ]
+        };
+
+        let state = loadState();
+        let currentSlide = 0;
+        const totalSlides = 6;
+        let quickUploadIndex = 0;
+        let noClickCount = 0;
+
+        const noPhrases = [
+            "¿Segura? 🥺",
+            "Piénsalo bien...",
+            "¡Intenta con el otro botón!",
+            "No me atrapas 😝",
+            "Di que sí, porfis 💖"
+        ];
+
+        // --- Persistencia segura en localStorage ---
+        function loadState() {
+            try {
+                const saved = localStorage.getItem("historia_romantica_v2");
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return {
+                        coverTitle: parsed.coverTitle || DEFAULT_STATE.coverTitle,
+                        startDate: parsed.startDate || DEFAULT_STATE.startDate,
+                        photos: Array.isArray(parsed.photos) && parsed.photos.length === 5 ? parsed.photos : [...DEFAULT_STATE.photos],
+                        texts: Array.isArray(parsed.texts) && parsed.texts.length === 5 ? parsed.texts : [...DEFAULT_STATE.texts]
+                    };
+                }
+            } catch (e) {
+                console.warn("No se pudo leer localStorage:", e);
+            }
+            return {
+                coverTitle: DEFAULT_STATE.coverTitle,
+                startDate: DEFAULT_STATE.startDate,
+                photos: [...DEFAULT_STATE.photos],
+                texts: [...DEFAULT_STATE.texts]
+            };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem("historia_romantica_v2", JSON.stringify(state));
+            } catch (e) {
+                console.warn("Espacio insuficiente para guardar en navegador, pero los cambios siguen visibles en esta sesión.");
+            }
+        }
+
+        // --- Renderizar datos en la UI ---
+        function applyStateToUI() {
+            document.getElementById("cover-title").textContent = state.coverTitle;
+            for (let i = 0; i < 5; i++) {
+                const imgEl = document.getElementById(`photo-${i}`);
+                if (imgEl) imgEl.src = state.photos[i];
+            }
+            for (let i = 1; i <= 4; i++) {
+                const txtEl = document.getElementById(`text-${i}`);
+                if (txtEl) txtEl.textContent = state.texts[i];
+            }
+            updateCounter();
+        }
+
+        // --- Contador en tiempo real ---
+        function updateCounter() {
+            const start = new Date(state.startDate);
+            const now = new Date();
+            if (isNaN(start.getTime())) return;
+
+            if (now < start) {
+                document.getElementById("live-counter").textContent = "¡Nuestra historia está por comenzar!";
+                document.getElementById("live-counter-time").textContent = "00h 00m 00s";
+                return;
+            }
+
+            let years = now.getFullYear() - start.getFullYear();
+            let months = now.getMonth() - start.getMonth();
+            let days = now.getDate() - start.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            let hours = now.getHours() - start.getHours();
+            let minutes = now.getMinutes() - start.getMinutes();
+            let seconds = now.getSeconds() - start.getSeconds();
+
+            if (seconds < 0) { seconds += 60; minutes--; }
+            if (minutes < 0) { minutes += 60; hours--; }
+            if (hours < 0) { hours += 24; }
+
+            const parts = [];
+            if (years > 0) parts.push(`${years} ${years === 1 ? 'año' : 'años'}`);
+            if (months > 0) parts.push(`${months} ${months === 1 ? 'mes' : 'meses'}`);
+            parts.push(`${days} ${days === 1 ? 'día' : 'días'}`);
+
+            document.getElementById("live-counter").textContent = parts.join(", ");
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById("live-counter-time").textContent = `${pad(hours)}h ${pad(minutes)}m ${pad(seconds)}s`;
+        }
+
+        // --- Navegación entre diapositivas ---
+        function buildDots() {
+            const container = document.getElementById("dots-container");
+            container.innerHTML = "";
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = `h-2 rounded-full transition-all cursor-pointer ${i === currentSlide ? 'w-5 bg-[#C87D87]' : 'w-2 bg-[#E2C8CC]'}`;
+                dot.setAttribute("aria-label", `Ir a la diapositiva ${i + 1}`);
+                dot.addEventListener("click", () => goToSlide(i));
+                container.appendChild(dot);
+            }
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= totalSlides) return;
+            document.getElementById(`slide-${currentSlide}`).classList.remove("active");
+            currentSlide = index;
+            document.getElementById(`slide-${currentSlide}`).classList.add("active");
+
+            // Actualizar barra de progreso e indicador
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            document.getElementById("progress-bar").style.width = `${progress}%`;
+            document.getElementById("step-indicator").textContent =
+                currentSlide === totalSlides - 1 ? "La pregunta final" : `Capítulo ${currentSlide + 1} de ${totalSlides}`;
+
+            // Estado de botones
+            document.getElementById("btn-prev").disabled = currentSlide === 0;
+            document.getElementById("btn-next").disabled = currentSlide === totalSlides - 1;
+            buildDots();
+        }
+
+        document.getElementById("btn-prev").addEventListener("click", () => goToSlide(currentSlide - 1));
+        document.getElementById("btn-next").addEventListener("click", () => goToSlide(currentSlide + 1));
+
+        // --- Subida rápida de foto al hacer clic en una Polaroid ---
+        function triggerPhotoUpload(index) {
+            quickUploadIndex = index;
+            document.getElementById("quick-photo-input").click();
+        }
+
+        document.getElementById("quick-photo-input").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                state.photos[quickUploadIndex] = ev.target.result;
+                applyStateToUI();
+                saveState();
+            };
+            reader.readAsDataURL(file);
+            e.target.value = "";
+        });
+
+        // --- Botón "No" juguetón ---
+        const btnNo = document.getElementById("btn-no");
+        const buttonsArea = document.getElementById("buttons-area");
+
+        function moveNoButton() {
+            const areaRect = buttonsArea.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+
+            const maxX = Math.max(20, areaRect.width - btnRect.width - 10);
+            const maxY = Math.max(20, areaRect.height - btnRect.height - 10);
+
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+
+            btnNo.style.position = "absolute";
+            btnNo.style.left = `${randomX}px`;
+            btnNo.style.top = `${randomY}px`;
+            btnNo.textContent = noPhrases[noClickCount % noPhrases.length];
+            noClickCount++;
+        }
+
+        btnNo.addEventListener("mouseenter", moveNoButton);
+        btnNo.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            moveNoButton();
+        }, { passive: false });
+        btnNo.addEventListener("click", moveNoButton);
+
+        // --- Botón "¡Sí!" con confeti y corazones ---
+        document.getElementById("btn-yes").addEventListener("click", () => {
+            document.getElementById("question-box").classList.add("hidden");
+            const celebration = document.getElementById("celebration-box");
+            celebration.classList.remove("hidden");
+            celebration.classList.add("flex");
+
+            // Lluvia de confeti en tonos románticos
+            const end = Date.now() + 2800;
+            const colors = ['#C87D87', '#F2B5BD', '#FFE3E8', '#E06C75', '#FFFFFF'];
+
+            (function frame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: colors
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: colors
+                });
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        });
+
+        document.getElementById("replay-btn").addEventListener("click", () => {
+            document.getElementById("celebration-box").classList.add("hidden");
+            document.getElementById("celebration-box").classList.remove("flex");
+            document.getElementById("question-box").classList.remove("hidden");
+            btnNo.style.position = "static";
+            btnNo.textContent = "No";
+            goToSlide(0);
+        });
+
+        // --- Modal de Personalizar ---
+        const editorModal = document.getElementById("editor-modal");
+
+        function buildModalSlidesEditor() {
+            const container = document.getElementById("modal-slides-editor");
+            container.innerHTML = "";
+            for (let i = 1; i <= 4; i++) {
+                const div = document.createElement("div");
+                div.className = "p-3.5 rounded-2xl bg-white/80 border border-[#F0DCE0] flex flex-col gap-2.5";
+                div.innerHTML = `
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[#A85B66]">Tarjeta ${i}</p>
+                    <input id="modal-photo-${i}" type="file" accept="image/*" class="text-xs text-[#7A6366] file:mr-3 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-[#F8E2E6] file:text-[#A85B66] cursor-pointer">
+                    <textarea id="modal-text-${i}" rows="2" class="w-full px-3 py-2 rounded-xl bg-white border border-[#E5CFD3] text-xs sm:text-sm text-[#3D2C2E] focus:outline-none focus:ring-2 focus:ring-[#C87D87]/40 resize-none">${state.texts[i]}</textarea>
+                `;
+                container.appendChild(div);
+
+                const fileInput = div.querySelector(`#modal-photo-${i}`);
+                fileInput.addEventListener("change", (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        state.photos[i] = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+        }
+
+        document.getElementById("modal-photo-0").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                state.photos[0] = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById("open-editor-btn").addEventListener("click", () => {
+            document.getElementById("input-cover-title").value = state.coverTitle;
+            document.getElementById("input-start-date").value = state.startDate;
+            buildModalSlidesEditor();
+            editorModal.classList.remove("hidden");
+            editorModal.classList.add("flex");
+        });
+
+        document.getElementById("close-editor-btn").addEventListener("click", () => {
+            editorModal.classList.add("hidden");
+            editorModal.classList.remove("flex");
+        });
+
+        document.getElementById("save-editor-btn").addEventListener("click", () => {
+            state.coverTitle = document.getElementById("input-cover-title").value.trim() || DEFAULT_STATE.coverTitle;
+            state.startDate = document.getElementById("input-start-date").value || DEFAULT_STATE.startDate;
+            for (let i = 1; i <= 4; i++) {
+                const ta = document.getElementById(`modal-text-${i}`);
+                if (ta) state.texts[i] = ta.value.trim() || DEFAULT_STATE.texts[i];
+            }
+            applyStateToUI();
+            saveState();
+            editorModal.classList.add("hidden");
+            editorModal.classList.remove("flex");
+        });
+
+        document.getElementById("reset-defaults-btn").addEventListener("click", () => {
+            state = {
+                coverTitle: DEFAULT_STATE.coverTitle,
+                startDate: DEFAULT_STATE.startDate,
+                photos: [...DEFAULT_STATE.photos],
+                texts: [...DEFAULT_STATE.texts]
+            };
+            localStorage.removeItem("historia_romantica_v2");
+            applyStateToUI();
+            document.getElementById("input-cover-title").value = state.coverTitle;
+            document.getElementById("input-start-date").value = state.startDate;
+            buildModalSlidesEditor();
+        });
+
+        // --- Generar corazones flotantes sutiles en el fondo ---
+        function spawnBackgroundHearts() {
+            const container = document.getElementById("floating-hearts");
+            const symbols = ["♥", "♡", "❤"];
+            for (let i = 0; i < 14; i++) {
+                const span = document.createElement("span");
+                span.className = "floating-heart";
+                span.textContent = symbols[i % symbols.length];
+                span.style.left = `${Math.random() * 100}%`;
+                span.style.fontSize = `${14 + Math.random() * 18}px`;
+                span.style.animationDuration = `${11 + Math.random() * 12}s`;
+                span.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(span);
+            }
+        }
+
+        // --- Inicialización ---
+        window.onload = () => {
+            spawnBackgroundHearts();
+            applyStateToUI();
+            goToSlide(0);
+            setInterval(updateCounter, 1000);
+        };
+    </script>
+</body>
+</html>
